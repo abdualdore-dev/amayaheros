@@ -1,0 +1,11 @@
+{
+  "name": "amaya-heroes",
+  "private": true,
+  "description": "Amaya Heroes staff, orders and kitchen screens",
+  "scripts": {
+    "build": "node scripts/build-dist.js"
+  },
+  "devDependencies": {
+    "terser": "5.51.4"
+  }
+}

@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&display=swap">
-<title>Amaya KDS</title>
+<title>كادر · المطبخ</title>
 <style>
 :root{--bg:#000;--fg:#fff;--dim:#9a9a9a;--line:#2b2b2b}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
@@ -135,10 +135,10 @@ body{background:#161C21}
 <div id="empty"><b id="eT"></b><span id="eS"></span></div>
 <div id="det"><div class="dh"><div><div class="ln" id="dL"></div><div class="tn" id="dT"></div></div><div class="ln" id="dM"></div><div class="sp"></div><button class="x" id="dX"></button></div><div class="db" id="dB"></div></div>
 <div id="err"></div><div id="tkp"></div>
-<div id="gate"><b>Amaya KDS</b><span id="gS"></span><i id="gB"></i><form id="lg" onsubmit="return false"><input id="lu" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"><input id="lp" type="password" autocomplete="current-password"><button id="lb" type="submit"></button><div id="lgE"></div></form></div>
+<div id="gate"><b>كادر · المطبخ</b><span id="gS"></span><i id="gB"></i><form id="lg" onsubmit="return false"><input id="lu" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"><input id="lp" type="password" autocomplete="current-password"><button id="lb" type="submit"></button><div id="lgE"></div></form></div>
 <script>
 /*
- Amaya KDS — single-file kitchen display.
+ Kadr KDS — single-file kitchen display.
  URL options (all optional):
    view=tables | orders       tables grid, tap a table for its orders (default) / one ticket per order
    st=kitchen | bev | all     station to show (default all)
@@ -221,7 +221,7 @@ function prHtml(o){const s=SESS[o.sess]||{},its=o.hold?[]:MYI(o),hl=o.hold?MYI(o
  <div class="pm"><span>${esc(o.cn||'')}${(o.gs||s.guests)?' · '+esc(o.gs||s.guests)+' '+L.guests:''}</span><span>${pad(d.getHours())}:${pad(d.getMinutes())}</span></div>
  ${its.map(x=>`<div class="pi"><span class="q">${x.qty}×</span><span>${esc(itemName(x))}${x.opt?`<small>${esc(L.sugar[x.opt]||x.opt)}</small>`:''}${x.note?`<small>${L.note}: ${esc(x.note)}</small>`:''}</span></div>`).join('')}
  ${hl.length?`<div class="ph">${L.hold}</div>`+hl.map(x=>`<div class="pi"><span class="q">${x.qty}×</span><span>${esc(itemName(x))} <b class="pw">${L.hold}</b>${x.opt?`<small>${esc(L.sugar[x.opt]||x.opt)}</small>`:''}${x.note?`<small>${L.note}: ${esc(x.note)}</small>`:''}</span></div>`).join(''):''}
- ${ON(o)?`<div class="pn">${esc(ON(o))}</div>`:''}<div class="pf">amaya</div>`}
+ ${ON(o)?`<div class="pn">${esc(ON(o))}</div>`:''}<div class="pf">كادر</div>`}
 function prNext(){if(PBUSY||!PQ.length)return;PBUSY=true;const o=PQ.shift();$('tkp').innerHTML=prHtml(o);
  let done=false;const fin=()=>{if(done)return;done=true;removeEventListener('afterprint',fin);PBUSY=false;setTimeout(prNext,400)};addEventListener('afterprint',fin);
  setTimeout(()=>{try{window.print()}catch(e){}setTimeout(fin,4000)},120)}

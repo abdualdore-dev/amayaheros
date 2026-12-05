@@ -1,20 +1,38 @@
 {
- "name": "Amaya Orders",
- "short_name": "Amaya Orders",
+ "name": "طلبات كادر",
+ "short_name": "طلبات كادر",
  "id": "./orders.html",
  "start_url": "./orders.html",
  "scope": "./",
  "display": "standalone",
  "orientation": "any",
- "background_color": "#1e2a32",
+ "background_color": "#14181C",
  "theme_color": "#eef1ef",
  "lang": "ar",
  "dir": "rtl",
- "description": "طلبات مطعم أمايا: الطاولات والطلبات والكاشير",
+ "description": "طلبات المطعم: الطاولات والطلبات والكاشير",
  "icons": [
-  {"src": "orders-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-  {"src": "orders-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-  {"src": "orders-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  {
+   "src": "orders-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "orders-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "orders-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
  ],
- "display_override": ["standalone", "minimal-ui"]
+ "display_override": [
+  "standalone",
+  "minimal-ui"
+ ]
 }

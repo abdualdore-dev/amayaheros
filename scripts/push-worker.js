@@ -1,4 +1,4 @@
-// Amaya Heroes — instant push notifications (Cloudflare Worker).
+// Kadr — instant push notifications (Cloudflare Worker).
 // The app calls POST /kick right after it creates a notification; the Worker sends every new
 // note to the phones through Firebase Cloud Messaging. A cron trigger (every minute) is a backup.
 // It never takes message text from the request: it only sends notes already saved in the database.
@@ -66,7 +66,7 @@ async function sendNew(env) {
     const targets = tokens.filter(x => (n.to === 'all' || x.o === n.to || (n.to === 'staff' && x.o === 'mgr')) && !(x.o !== 'mgr' && muted.has(x.o)));
     const ti = pick(n.title), bo = pick(n.body);
     const data = {
-      title_ar: String(ti.ar || 'Amaya Heroes').slice(0, 120), title_en: String(ti.en || ti.ar || 'Amaya Heroes').slice(0, 120),
+      title_ar: String(ti.ar || 'كادر').slice(0, 120), title_en: String(ti.en || ti.ar || 'Kadr').slice(0, 120),
       body_ar: String(bo.ar || '').slice(0, 300), body_en: String(bo.en || bo.ar || '').slice(0, 300), kind: String(n.kind || 'info'),
     };
     for (const x of targets) jobs.push(fetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, {

@@ -1,7 +1,7 @@
 {
   "name": "amaya-heroes",
   "private": true,
-  "description": "Amaya Heroes staff, orders and kitchen screens",
+  "description": "Kadr staff, orders and kitchen screens",
   "scripts": {
     "build": "node scripts/build-dist.js"
   },

@@ -1,16 +1,16 @@
 {
- "name": "Amaya Heroes",
- "short_name": "Amaya Heroes",
+ "name": "كادر",
+ "short_name": "كادر",
  "id": "./",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "orientation": "any",
- "background_color": "#efe9fb",
- "theme_color": "#efe9fb",
+ "background_color": "#14181C",
+ "theme_color": "#14181C",
  "lang": "ar",
  "dir": "rtl",
- "description": "نظام إدارة كادر مطعم أمايا: الحضور، الطلبات، الطاولات والتقارير",
+ "description": "نظام إدارة الكادر: الحضور والاستراحات والطلبات والتقارير",
  "icons": [
   {
    "src": "icon-192.png",

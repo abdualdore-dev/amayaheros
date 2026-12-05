@@ -6,7 +6,7 @@
 //   FIREBASE_SERVICE_ACCOUNT  = full JSON of the Firebase service account key
 //   FIREBASE_DB_URL           = Realtime Database URL
 const MAX_AGE_MS = 60 * 60 * 1000;
-const ORIGINS = [/^https:\/\/abdualdore-dev\.github\.io$/, /^https:\/\/([a-z0-9-]+\.)*amaya[a-z0-9-]*\.[a-z.]+$/i, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
+const ORIGINS = [/^https:\/\/abdualdore-dev\.github\.io$/, /^https:\/\/([a-z0-9-]+\.)*kadr[a-z0-9-]*\.[a-z.]+$/i, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
 
 const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
 const b64uStr = s => b64u(new TextEncoder().encode(s));
@@ -98,7 +98,7 @@ export default {
       try { const r = await sendNew(env); return Response.json({ ok: true, ...r }, { headers: h }); }
       catch (e) { return Response.json({ ok: false, error: String(e.message || e) }, { status: 500, headers: h }); }
     }
-    if (url.pathname === '/' || url.pathname === '/health') return Response.json({ ok: true, service: 'amaya-push' }, { headers: h });
+    if (url.pathname === '/' || url.pathname === '/health') return Response.json({ ok: true, service: 'kadr-push' }, { headers: h });
     return new Response('Not found', { status: 404, headers: h });
   },
   async scheduled(event, env, ctx) { ctx.waitUntil(sendNew(env).catch(() => {})); },

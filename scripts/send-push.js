@@ -57,8 +57,8 @@ async function main() {
       !(x.o !== 'mgr' && muted.has(x.o)));
     const ti = pick(n.title), bo = pick(n.body);
     const data = {
-      title_ar: String(ti.ar || 'Amaya Heroes').slice(0, 120),
-      title_en: String(ti.en || ti.ar || 'Amaya Heroes').slice(0, 120),
+      title_ar: String(ti.ar || 'كادر').slice(0, 120),
+      title_en: String(ti.en || ti.ar || 'Kadr').slice(0, 120),
       body_ar: String(bo.ar || '').slice(0, 300),
       body_en: String(bo.en || bo.ar || '').slice(0, 300),
       kind: String(n.kind || 'info'),

@@ -127,6 +127,35 @@ body{background:#161C21}
 @keyframes tkdrop{0%{transform:translateY(-40px) rotate(-3deg);opacity:0}70%{transform:translateY(5px) rotate(.6deg);opacity:1}100%{transform:none}}
 .tk.new{animation:tkdrop .6s cubic-bezier(.2,.9,.3,1.1)}
 @media (prefers-reduced-motion:reduce){.tk.new{animation:none}}
+/* drink recipe card: tap a drink to see what goes in it */
+.it[data-mid]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.it[data-mid]:active{background:rgba(15,20,25,.07)}
+.it .rk{display:inline-block;margin-inline-start:8px;font-size:13px;font-weight:700;line-height:1.5;padding:0 7px;border:1.5px solid currentColor;border-radius:4px;vertical-align:middle;opacity:.7;white-space:nowrap}
+#rc{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;padding:3vh 3vw;background:rgba(10,14,17,.8)}
+#rc.on{display:flex}
+#rc .rp{width:min(720px,100%);max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fff;color:#0F1419;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.5);padding:22px 26px 20px}
+#rc .rh{display:flex;align-items:flex-start;gap:16px;padding-bottom:14px;border-bottom:2px dashed #C9D2DA}
+#rc .rt{flex:1;min-width:0}
+#rc .rt b{display:block;font-size:clamp(26px,4.4vw,38px);font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+#rc .rt span{display:block;font-size:16px;color:#56626B;margin-top:4px}
+#rc .rq{flex:none;text-align:center;border:2px solid #0F1419;border-radius:6px;padding:4px 14px 6px}
+#rc .rq b{display:block;font-size:34px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+#rc .rq small{font-size:13px;color:#56626B}
+#rc .rn{margin-top:12px;font-size:19px;font-weight:700;padding:6px 10px;border:1.5px dashed #0F1419;border-radius:4px;width:fit-content}
+#rc .rs{margin-top:18px;font-size:15px;font-weight:700;color:#56626B}
+#rc table{width:100%;border-collapse:collapse;margin-top:6px}
+#rc th{font-size:14px;font-weight:700;color:#56626B;text-align:start;padding:4px 0 6px;border-bottom:2px solid #0F1419}
+#rc th.a,#rc td.a{text-align:end;padding-inline-start:16px;white-space:nowrap}
+#rc td{font-size:clamp(19px,2.8vw,24px);padding:10px 0;border-bottom:1px solid #E4E8EB;vertical-align:baseline}
+#rc td.a{font-weight:800;font-variant-numeric:tabular-nums}
+#rc td.a small{font-size:.7em;font-weight:700;margin-inline-start:4px}
+#rc td.t{background:#F1F4F6}
+#rc .rx{font-size:clamp(19px,2.6vw,23px);font-weight:600;margin-top:4px;line-height:1.35;overflow-wrap:anywhere}
+#rc .re{font-size:21px;font-weight:700;margin-top:18px;line-height:1.4}
+#rc .re small{display:block;font-size:16px;font-weight:500;color:#56626B;margin-top:6px}
+#rc .rb{display:block;width:100%;height:58px;margin-top:22px;border:0;border-radius:8px;background:#0F1419;color:#fff;font:inherit;font-size:20px;font-weight:800}
+#rc .rb:focus-visible{outline:3px solid #2F5BFF;outline-offset:3px}
+@media (max-width:520px){#rc{padding:0}#rc .rp{border-radius:0;min-height:100%;padding:18px 16px}}
 </style>
 </head>
 <body>
@@ -134,6 +163,7 @@ body{background:#161C21}
 <div id="grid"></div>
 <div id="empty"><b id="eT"></b><span id="eS"></span></div>
 <div id="det"><div class="dh"><div><div class="ln" id="dL"></div><div class="tn" id="dT"></div></div><div class="ln" id="dM"></div><div class="sp"></div><button class="x" id="dX"></button></div><div class="db" id="dB"></div></div>
+<div id="rc" role="dialog" aria-modal="true" aria-labelledby="rcT"><div class="rp" id="rcP"></div></div>
 <div id="err"></div><div id="tkp"></div>
 <div id="gate"><b>كادر · المطبخ</b><span id="gS"></span><i id="gB"></i><form id="lg" onsubmit="return false"><input id="lu" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"><input id="lp" type="password" autocomplete="current-password"><button id="lb" type="submit"></button><div id="lgE"></div></form></div>
 <script>
@@ -157,9 +187,9 @@ const Q=new URLSearchParams(location.search);
 const CFG={view:Q.get('view')==='orders'?'orders':'tables',st:Q.get('st')||'all',late:Math.max(1,+Q.get('late')||20),lang:['ar','en','tr'].includes(Q.get('lang'))?Q.get('lang'):'ar',poll:Math.max(2,+Q.get('poll')||4),ro:Q.get('ro')==='1',print:Q.get('print')==='1',push:(Q.get('push')||'https://restless-salad-2a4b.abdualdore.workers.dev').replace(/\/+$/,''),demo:Q.get('demo')==='1',
  db:(Q.get('db')||'https://amaya-runner-default-rtdb.europe-west1.firebasedatabase.app').replace(/\/+$/,''),auth:Q.get('auth')||'',dead:(Q.get('dead')||'').split(',').map(Number).filter(n=>!isNaN(n))};
 const TX={
- ar:{login:'تسجيل الدخول لقاعدة البيانات',user:'اسم المستخدم',pass:'كلمة السر',signin:'دخول',bad:'اسم المستخدم أو كلمة السر غير صحيحة',loginS:'سجّل الدخول مرة واحدة بحساب مدير أو كابتن، وستبقى الشاشة متصلة.',logout:'خروج',tables:'طاولات',sent:'أُرسل',ago:'منذ',lateBy:'متأخر',min:'د',batch:'الدفعة',close:'إغلاق',opened:'فُتحت',waiting:'قيد التحضير',items:'أصناف',noOrd:'لا توجد طلبات بعد',kitchen:'المطبخ',bev:'البار',all:'كل الأقسام',open:'طلبات',late:'متأخرة',table:'طاولة',guests:'أشخاص',empty:'لا توجد طلبات',emptyS:'الشاشة تتحدث تلقائياً',gate:'اضغط مرة واحدة لتشغيل الصوت',gateB:'تشغيل',on:'متصل',off:'غير متصل',demo:'تجربة',more:'أصناف أخرى',note:'ملاحظة',sugar:{sweet:'حلوة',medium:'وسط',none:'بدون سكر'},auth:'قاعدة البيانات تطلب تسجيل دخول (auth)',done:'تم التسليم',ready:'جاهز',readyAt:'جاهز',sending:'يُرسل خلال',undo:'تراجع',shisha:'النركيلة'},
- en:{login:'Sign in to the database',user:'Username',pass:'Password',signin:'Sign in',bad:'Wrong username or password',loginS:'Sign in once with a manager or captain account; the screen stays signed in.',logout:'Sign out',tables:'tables',sent:'Sent',ago:'',lateBy:'Late',min:'min',batch:'Batch',close:'Close',opened:'Opened',waiting:'to make',items:'items',noOrd:'No orders yet',kitchen:'Kitchen',bev:'Bar',all:'All stations',open:'orders',late:'late',table:'Table',guests:'guests',empty:'No orders',emptyS:'The screen updates by itself',gate:'Tap once to enable sound',gateB:'Start',on:'Online',off:'Offline',demo:'Demo',more:'more items',note:'Note',sugar:{sweet:'Sweet',medium:'Medium',none:'No sugar'},auth:'The database requires sign-in (auth)',done:'Delivered',ready:'Ready',readyAt:'Ready',sending:'Sending in',undo:'Undo',shisha:'Shisha'},
- tr:{login:'Veritabanına giriş',user:'Kullanıcı adı',pass:'Şifre',signin:'Giriş',bad:'Kullanıcı adı veya şifre hatalı',loginS:'Bir yönetici veya kaptan hesabıyla bir kez giriş yapın; ekran oturumu açık tutar.',logout:'Çıkış',tables:'masa',sent:'Gönderildi',ago:'',lateBy:'Gecikme',min:'dk',batch:'Sipariş',close:'Kapat',opened:'Açılış',waiting:'hazırlanacak',items:'ürün',noOrd:'Henüz sipariş yok',kitchen:'Mutfak',bev:'Bar',all:'Tüm istasyonlar',open:'sipariş',late:'gecikmiş',table:'Masa',guests:'misafir',empty:'Sipariş yok',emptyS:'Ekran kendiliğinden güncellenir',gate:'Sesi açmak için bir kez dokunun',gateB:'Başlat',on:'Çevrimiçi',off:'Çevrimdışı',demo:'Deneme',more:'ürün daha',note:'Not',sugar:{sweet:'Şekerli',medium:'Orta',none:'Şekersiz'},auth:'Veritabanı oturum açma istiyor (auth)',done:'Teslim edildi',ready:'Hazır',readyAt:'Hazır',sending:'Gönderiliyor',undo:'Geri al',shisha:'Nargile'}};
+ ar:{login:'تسجيل الدخول لقاعدة البيانات',user:'اسم المستخدم',pass:'كلمة السر',signin:'دخول',bad:'اسم المستخدم أو كلمة السر غير صحيحة',loginS:'سجّل الدخول مرة واحدة بحساب مدير أو كابتن، وستبقى الشاشة متصلة.',logout:'خروج',tables:'طاولات',sent:'أُرسل',ago:'منذ',lateBy:'متأخر',min:'د',batch:'الدفعة',close:'إغلاق',opened:'فُتحت',waiting:'قيد التحضير',items:'أصناف',noOrd:'لا توجد طلبات بعد',kitchen:'المطبخ',bev:'البار',all:'كل الأقسام',open:'طلبات',late:'متأخرة',table:'طاولة',guests:'أشخاص',empty:'لا توجد طلبات',emptyS:'الشاشة تتحدث تلقائياً',gate:'اضغط مرة واحدة لتشغيل الصوت',gateB:'تشغيل',on:'متصل',off:'غير متصل',demo:'تجربة',more:'أصناف أخرى',note:'ملاحظة',sugar:{sweet:'حلوة',medium:'وسط',none:'بدون سكر'},auth:'قاعدة البيانات تطلب تسجيل دخول (auth)',done:'تم التسليم',ready:'جاهز',readyAt:'جاهز',sending:'يُرسل خلال',undo:'تراجع',shisha:'النركيلة',rk:'المكونات',rPer:'للكوب الواحد',rTot:'للطلب كله',rIng:'المكونات',rQty:'الكمية',rHow:'طريقة التحضير',rGar:'التزيين',rNo:'لا توجد وصفة مسجلة لهذا المشروب.',rNoS:'تضاف الوصفات من تطبيق الإدارة، قسم البار.',rLoad:'جارٍ تحميل الوصفة...',rItem:'المادة',u:{ml:'مل',g:'غم',pc:'حبة'},how:{shaken:'بالشيكر','blend':'بالخلاط','extractor machine':'بالعصارة','mixed in the mixology glass':'تقليب في كأس الخلط'}},
+ en:{login:'Sign in to the database',user:'Username',pass:'Password',signin:'Sign in',bad:'Wrong username or password',loginS:'Sign in once with a manager or captain account; the screen stays signed in.',logout:'Sign out',tables:'tables',sent:'Sent',ago:'',lateBy:'Late',min:'min',batch:'Batch',close:'Close',opened:'Opened',waiting:'to make',items:'items',noOrd:'No orders yet',kitchen:'Kitchen',bev:'Bar',all:'All stations',open:'orders',late:'late',table:'Table',guests:'guests',empty:'No orders',emptyS:'The screen updates by itself',gate:'Tap once to enable sound',gateB:'Start',on:'Online',off:'Offline',demo:'Demo',more:'more items',note:'Note',sugar:{sweet:'Sweet',medium:'Medium',none:'No sugar'},auth:'The database requires sign-in (auth)',done:'Delivered',ready:'Ready',readyAt:'Ready',sending:'Sending in',undo:'Undo',shisha:'Shisha',rk:'Recipe',rPer:'Per cup',rTot:'Whole order',rIng:'Ingredients',rQty:'Qty',rHow:'Method',rGar:'Garnish',rNo:'No recipe saved for this drink.',rNoS:'Recipes are added in the staff app, bar section.',rLoad:'Loading the recipe...',rItem:'Item',u:{ml:'ml',g:'g',pc:'pc'},how:{shaken:'Shaken','blend':'Blended','extractor machine':'Juice extractor','mixed in the mixology glass':'Stirred in the mixing glass'}},
+ tr:{login:'Veritabanına giriş',user:'Kullanıcı adı',pass:'Şifre',signin:'Giriş',bad:'Kullanıcı adı veya şifre hatalı',loginS:'Bir yönetici veya kaptan hesabıyla bir kez giriş yapın; ekran oturumu açık tutar.',logout:'Çıkış',tables:'masa',sent:'Gönderildi',ago:'',lateBy:'Gecikme',min:'dk',batch:'Sipariş',close:'Kapat',opened:'Açılış',waiting:'hazırlanacak',items:'ürün',noOrd:'Henüz sipariş yok',kitchen:'Mutfak',bev:'Bar',all:'Tüm istasyonlar',open:'sipariş',late:'gecikmiş',table:'Masa',guests:'misafir',empty:'Sipariş yok',emptyS:'Ekran kendiliğinden güncellenir',gate:'Sesi açmak için bir kez dokunun',gateB:'Başlat',on:'Çevrimiçi',off:'Çevrimdışı',demo:'Deneme',more:'ürün daha',note:'Not',sugar:{sweet:'Şekerli',medium:'Orta',none:'Şekersiz'},auth:'Veritabanı oturum açma istiyor (auth)',done:'Teslim edildi',ready:'Hazır',readyAt:'Hazır',sending:'Gönderiliyor',undo:'Geri al',shisha:'Nargile',rk:'Tarif',rPer:'Bir bardak',rTot:'Tüm sipariş',rIng:'Malzemeler',rQty:'Adet',rHow:'Hazırlama',rGar:'Süsleme',rNo:'Bu içecek için kayıtlı tarif yok.',rNoS:'Tarifler personel uygulamasında, bar bölümünden eklenir.',rLoad:'Tarif yükleniyor...',rItem:'Malzeme',u:{ml:'ml',g:'g',pc:'adet'},how:{shaken:'Shaker ile','blend':'Blender ile','extractor machine':'Meyve sıkacağı ile','mixed in the mixology glass':'Karıştırma bardağında'}}};
 const L=TX[CFG.lang];L.hold=({ar:'انتظار',en:'Hold',tr:'Bekle'})[CFG.lang];L.holdS=({ar:'لا تبدأ حتى يصل Fire',en:'Do not start until Fire',tr:'Fire gelene kadar başlama'})[CFG.lang];document.documentElement.lang=CFG.lang;document.documentElement.dir=CFG.lang==='ar'?'rtl':'ltr';
 const $=id=>document.getElementById(id);
 $('st').textContent=L[CFG.st]||L.all;$('lOpen').textContent=L.open;$('lLate').textContent=L.late;$('eT').textContent=L.empty;$('eS').textContent=L.emptyS;$('gS').textContent=L.gate;$('gB').textContent=L.gateB;
@@ -201,7 +231,7 @@ const KIDS=o=>ORDERS.filter(h=>h.hold&&h.parent===o.id&&MYI(h).length);
 const KIDI=o=>KIDS(o).reduce((a,h)=>a.concat(MYI(h)),[]);
 const sessOk=o=>{const s=SESS[o.sess];return CFG.demo||!s||!s.end};
 const dayOk=o=>CFG.demo||o.day===dayKey()||Date.now()-o.at<12*36e5;
-const hRow=(x,cls)=>`<div class="${cls} w"><span class="q">${x.qty}×</span><span class="n">${esc(itemName(x))}<i class="hw">${L.hold}</i>${x.opt?`<span class="o">${esc(L.sugar[x.opt]||x.opt)}</span>`:''}${x.note?`<span class="x">${esc(x.note)}</span>`:''}</span></div>`;
+const hRow=(x,cls)=>`<div class="${cls} w"${rA(x)}><span class="q">${x.qty}×</span><span class="n">${esc(itemName(x))}${rK(x)}<i class="hw">${L.hold}</i>${x.opt?`<span class="o">${esc(L.sugar[x.opt]||x.opt)}</span>`:''}${x.note?`<span class="x">${esc(x.note)}</span>`:''}</span></div>`;
 const hBlock=(L0,cls)=>L0.length?`<div class="hl">${L.hold}<small>${L.holdS}</small></div>`+L0.map(x=>hRow(x,cls)).join(''):'';
 /* order note plus the captain's message to this station */
 const ON=o=>{const a=[];if(o.note)a.push(o.note);const g=o.gnote||{};Object.keys(g).forEach(k=>{if(g[k]&&(CFG.st==='all'||CFG.st===k))a.push((CFG.st==='all'?(L[k]||k)+': ':'')+g[k])});return a.join(' · ')};
@@ -230,14 +260,14 @@ const dayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
 async function getJSON(path,query){const q=[query,aq()].filter(Boolean).join('&');const r=await fetch(CFG.db+path+(q?'?'+q:''),{cache:'no-store'});const j=await r.json();if(!r.ok||(j&&j.error)){const e=new Error((j&&j.error)||('HTTP '+r.status));e.auth=r.status===401||/permission|auth/i.test(String(j&&j.error));throw e}return j}
 const vals=o=>Object.entries(o||{}).map(([k,v])=>{if(typeof v==='string'){try{v=JSON.parse(v)}catch(e){return null}}if(v&&typeof v==='object')v._k=k;return v}).filter(Boolean);
 async function load(){
- if(CFG.demo){demoTick();return}
+ if(CFG.demo){if(RON&&!RECAT)loadRec();demoTick();return}
  if(NEEDLOGIN)return;
  if(LS.get('kds_rt')&&!CFG.auth&&Date.now()>TEXP)await refreshTok();
  const pull=()=>{const startKey='"or'+(dayStart()-36e5)+'"';return Promise.all([getJSON('/amaya/orders.json','orderBy="$key"&startAt='+encodeURIComponent(startKey)),getJSON('/amaya/tsess.json','orderBy="$key"&startAt='+encodeURIComponent('"ts'+(dayStart()-12*36e5)+'"')),getJSON('/amaya/assign.json').catch(()=>({}))])};
  try{let o,s,a;try{[o,s,a]=await pull()}catch(e){if(e.auth&&!CFG.auth&&await refreshTok())[o,s,a]=await pull();else throw e}
   SESS={};vals(s).forEach(x=>{SESS[x.id]=x});ASG={};Object.entries(a||{}).forEach(([k,v])=>{if(typeof v==='string'){try{v=JSON.parse(v)}catch(e){v=null}}if(v)ASG[k]=v});ORDERS=vals(o).map(x=>{const p=PEND[x.id];if(p&&p.sent){x.ready=Object.assign({},x.ready,p.sent)}return x});setNet(true);$('err').style.display='none';
  }catch(e){setNet(false);if(e.auth){if(!CFG.auth){showLogin();return}$('err').textContent=L.auth;$('err').style.display='block'}}
- draw();prScan();rdRemind();
+ draw();prScan();rdRemind();if(RON&&Date.now()-RECAT>6e5)loadRec().then(()=>{if(RECAT)draw()});
 }
 function setNet(v){ONLINE=v;const n=$('net');n.textContent=CFG.demo?L.demo:v?L.on:L.off;n.classList.toggle('off',!v&&!CFG.demo)}
 
@@ -245,7 +275,7 @@ function setNet(v){ONLINE=v;const n=$('net');n.textContent=CFG.demo?L.demo:v?L.o
 const DM={ar:[['تكة لحم','kitchen'],['كباب عراقي','kitchen'],['مشاوي مشكلة','kitchen'],['حمص','kitchen'],['سلطة سيزر','kitchen'],['شوربة عدس','kitchen'],['قهوة تركية','bev'],['شاي','bev'],['موهيتو','bev'],['عصير برتقال','bev']],en:[['Lamb tikka','kitchen'],['Iraqi kebab','kitchen'],['Mixed grill','kitchen'],['Hummus','kitchen'],['Caesar salad','kitchen'],['Lentil soup','kitchen'],['Turkish coffee','bev'],['Tea','bev'],['Mojito','bev'],['Orange juice','bev']]};
 let demoN=0;function demoTick(){const now=Date.now();if(!ORDERS.length){[[12,26],[6,19],[9,11],[21,6],[3,2]].forEach(([t,m],i)=>ORDERS.push(demoOrder(t,now-m*6e4,i)))}
  if(Math.random()<.12)ORDERS.push(demoOrder(30+(++demoN),now,demoN+7));ORDERS=ORDERS.filter(o=>now-o.at<45*6e4);setNet(true);draw()}
-function demoOrder(t,at,seed){const M=DM[CFG.lang==='ar'?'ar':'en'],items=[];for(let k=0;k<2+seed%3;k++){const m=M[(seed*3+k*4)%M.length];items.push({mid:'d'+k,qty:1+(seed+k)%3,g:m[1],n:{ar:m[0],en:m[0]},opt:m[0].includes('قهوة')||m[0].includes('coffee')?'medium':'',note:k===0&&seed%2?(CFG.lang==='ar'?'بدون بصل':'no onion'):''})}
+function demoOrder(t,at,seed){const M=DM[CFG.lang==='ar'?'ar':'en'],items=[];for(let k=0;k<2+seed%3;k++){const mi=(seed*3+k*4)%M.length,m=M[mi];items.push({mid:'dm'+mi,qty:1+(seed+k)%3,g:m[1],n:{ar:m[0],en:m[0]},opt:m[0].includes('قهوة')||m[0].includes('coffee')?'medium':'',note:k===0&&seed%2?(CFG.lang==='ar'?'بدون بصل':'no onion'):''})}
  const sid='ds'+t;SESS[sid]={id:sid,table:String(t),guests:2+seed%5,at:at-5*6e4};return {id:'do'+t+'_'+at,_k:'do'+t,sess:sid,table:String(t),cn:CFG.lang==='ar'?['حيدر','زيد','محمد'][seed%3]:['Haider','Zaid','Mohammed'][seed%3],at,items,note:seed===1?(CFG.lang==='ar'?'العائلة مستعجلة':'family in a hurry'):''}}
 
 /* ---------- ready: per station, with a short undo window ---------- */
@@ -307,12 +337,43 @@ function draw(){if(CFG.view==='tables')return drawTables();const V=visible(),now
   G.innerHTML=shown.map(v=>{const o=v.o,s=SESS[o.sess]||{},max=rows>1?5:9,its=v.items.slice(0,max),hs=v.held.slice(0,Math.max(0,max-its.length)),late=!v.hold&&now-o.at>lim;
    return `<div class="tk${late?' late':''}${v.hold?' held':''}${now-o.at<15e3?' new':''}" data-id="${esc(o.id)}" data-k="${esc(o._k||o.id)}" data-at="${o.at}"><div class="h"><div><div class="tb">${L.table}</div><div class="tn">${esc(o.table)}</div></div>${v.hold?`<div class="tm hw2">${L.hold}</div>`:`<div class="tm" data-t="${o.at}">${fmt(now-o.at)}</div>`}</div>
    <div class="meta"><span>${esc(o.cn||'')}</span><span><b>${esc(o.gs||s.guests||'')}</b> ${L.guests}</span></div>${o.fired?`<div class="fz">Fire</div>`:''}
-   <div class="its">${its.map(x=>`<div class="it"><span class="q">${x.qty}×</span><span class="n">${esc(itemName(x))}${x.opt?`<span class="o">${esc(L.sugar[x.opt]||x.opt)}</span>`:''}${x.note?`<span class="x">${esc(x.note)}</span>`:''}</span></div>`).join('')}${hBlock(hs,'it')}</div>
+   <div class="its">${its.map(x=>`<div class="it"${rA(x)}><span class="q">${x.qty}×</span><span class="n">${esc(itemName(x))}${rK(x)}${x.opt?`<span class="o">${esc(L.sugar[x.opt]||x.opt)}</span>`:''}${x.note?`<span class="x">${esc(x.note)}</span>`:''}</span></div>`).join('')}${hBlock(hs,'it')}</div>
    ${v.items.length+v.held.length>its.length+hs.length?`<div class="more">+${v.items.length+v.held.length-its.length-hs.length} ${L.more}</div>`:''}${ON(o)?`<div class="nt">${esc(ON(o))}</div>`:''}${v.hold?'':rdBtn(o)}</div>`}).join('')}
  tickTimers()}
 function tickTimers(){const now=Date.now(),lim=CFG.late*6e4;document.querySelectorAll('.tm[data-t]').forEach(el=>{const at=+el.dataset.t;el.textContent=fmt(now-at);const tk=el.closest('.tk,.tg');if(el.dataset.l==='0'){tk.classList.remove('late','blink');return}const late=now-at>lim;tk.classList.toggle('late',late);tk.classList.toggle('blink',late&&now-at<lim+60e3)});
  const d=new Date();$('clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes())}
 
+
+/* ---------- drink recipes: tap a drink on the bar screen to see its ingredients ---------- */
+const RON=CFG.st==='bev'||CFG.st==='all';let RECI={},ITM={},RECAT=0,RECB=null,RCUR=null,RFOC=null;
+const DEMO_R={dm6:{nm:'Turkish coffee',parts:[['c1',7],['w1',70]],how:'',gar:''},dm7:{nm:'Tea',parts:[['t1',3],['w2',200]],how:'',gar:'lemon slice'},dm8:{nm:'Mojito',parts:[['m1',8],['l1',30],['s1',20],['d1',150]],how:'mixed in the mixology glass',gar:'mint sprig and lime wheel'},dm9:{nm:'Orange juice',parts:[['o1',3]],how:'extractor machine',gar:'orange slice'}};
+const DEMO_I={c1:{n:{ar:'بن تركي',en:'Turkish coffee'},u:'g'},w1:{n:{ar:'ماء',en:'Water'},u:'ml'},t1:{n:{ar:'شاي',en:'Tea leaves'},u:'g'},w2:{n:{ar:'ماء حار',en:'Hot water'},u:'ml'},m1:{n:{ar:'أوراق نعناع',en:'Mint leaves'},u:'pc'},l1:{n:{ar:'عصير ليمون',en:'Lime juice'},u:'ml'},s1:{n:{ar:'سيروب سكر',en:'Sugar syrup'},u:'ml'},d1:{n:{ar:'صودا',en:'Soda'},u:'ml'},o1:{n:{ar:'برتقال',en:'Oranges'},u:'pc'}};
+function loadRec(){if(!RON)return Promise.resolve();if(CFG.demo){RECI=DEMO_R;ITM=DEMO_I;RECAT=Date.now();return Promise.resolve()}if(RECB)return RECB;
+ RECB=Promise.all([getJSON('/amaya/invr.json'),getJSON('/amaya/invi.json')]).then(([r,i])=>{const R={},I={};vals(r).forEach(x=>{if(x&&x.mid&&!x.off)R[x.mid]=x});vals(i).forEach(x=>{if(x&&x.id)I[x.id]=x});RECI=R;ITM=I;RECAT=Date.now();SIG='';if($('dB'))$('dB').dataset.h=''}).catch(()=>{}).finally(()=>{RECB=null});return RECB}
+const rTap=x=>RON&&!!x&&!!x.mid&&((x.g||'kitchen')==='bev'||!!RECI[x.mid]);
+const rA=x=>rTap(x)?` data-mid="${esc(x.mid)}" data-q="${esc(x.qty)}" data-nm="${esc(itemName(x))}" data-op="${esc(x.opt?(L.sugar[x.opt]||x.opt):'')}" data-nt="${esc(x.note||'')}" role="button" tabindex="0"`:'';
+const rK=x=>rTap(x)&&RECI[x.mid]?`<span class="rk">${L.rk}</span>`:'';
+const rNum=v=>{const n=Math.round((+v||0)*100)/100;return Math.abs(n)>=100?Math.round(n).toLocaleString('en-US'):String(n)};
+const rU=u=>(L.u&&L.u[u])||u||'';
+const rItN=k=>{const it=ITM[k],n=it&&it.n;return n?(CFG.lang==='ar'?(n.ar||n.en):(n.en||n.ar)):k};
+function rcHTML(){const c=RCUR;if(!c)return '';const r=RECI[c.mid],q=Math.max(1,+c.q||1),en=r&&r.nm&&String(r.nm).toLowerCase()!==String(c.nm).toLowerCase()?r.nm:'';
+ const head=`<div class="rh"><div class="rt"><b id="rcT">${esc(c.nm)}</b>${en?`<span><bdi>${esc(en)}</bdi></span>`:''}</div><div class="rq"><b>${q}</b><small>${L.rQty}</small></div></div>${c.op||c.nt?`<div class="rn">${esc([c.op,c.nt].filter(Boolean).join(' · '))}</div>`:''}`;
+ let body;
+ if(!r)body=RECB||!RECAT?`<div class="re">${L.rLoad}</div>`:`<div class="re">${L.rNo}<small>${L.rNoS}</small></div>`;
+ else{const ps=(r.parts||[]).filter(p=>p&&+p[1]>0),two=q>1;
+  body=`<div class="rs">${L.rIng}</div><table><thead><tr><th>${L.rItem}</th><th class="a">${L.rPer}</th>${two?`<th class="a">${L.rTot} ×${q}</th>`:''}</tr></thead><tbody>${ps.map(([k,v])=>{const u=rU((ITM[k]||{}).u);return `<tr><td><bdi>${esc(rItN(k))}</bdi></td><td class="a">${rNum(v)}<small>${esc(u)}</small></td>${two?`<td class="a t">${rNum(v*q)}<small>${esc(u)}</small></td>`:''}</tr>`}).join('')}</tbody></table>`
+   +(r.how?`<div class="rs">${L.rHow}</div><div class="rx">${esc((L.how&&L.how[r.how])||r.how)}</div>`:'')
+   +(r.gar?`<div class="rs">${L.rGar}</div><div class="rx"><bdi>${esc(r.gar)}</bdi></div>`:'')}
+ return head+body+`<button class="rb" id="rcX">${L.close}</button>`}
+function rcDraw(){$('rcP').innerHTML=rcHTML();const b=$('rcX');if(b)b.onclick=closeRec}
+function openRec(el){RFOC=el;RCUR={mid:el.dataset.mid,q:el.dataset.q,nm:el.dataset.nm,op:el.dataset.op,nt:el.dataset.nt};$('rc').classList.add('on');rcDraw();const b=$('rcX');if(b)b.focus({preventScroll:true});
+ if(!RECI[RCUR.mid]&&Date.now()-RECAT>6e4){const want=RCUR.mid;loadRec().then(()=>{if(RCUR&&RCUR.mid===want)rcDraw()});rcDraw()}}
+function closeRec(){if(!RCUR)return;RCUR=null;$('rc').classList.remove('on');$('rcP').innerHTML='';if(RFOC&&document.contains(RFOC))try{RFOC.focus({preventScroll:true})}catch(e){}RFOC=null}
+const rcPick=e=>{const it=e.target.closest('.it[data-mid]');if(!it||e.target.closest('[data-rd]'))return;e.stopPropagation();openRec(it)};
+$('grid').addEventListener('click',rcPick);$('dB').addEventListener('click',rcPick);
+['grid','dB'].forEach(id=>$(id).addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.it[data-mid]')){e.preventDefault();openRec(e.target)}}));
+$('rc').addEventListener('click',e=>{if(e.target.id==='rc')closeRec()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(RCUR)closeRec();else if(OPEN)closeDet()}});
 
 /* ---------- tables view ---------- */
 let OPEN='';
@@ -341,7 +402,7 @@ function drawDetail(){const t=tablesData().find(x=>x.sid===OPEN);if(!t){closeDet
  const html=t.oo.length?t.oo.map((o,i)=>{const its=(o.items||[]).filter(x=>CFG.st==='all'||(x.g||'kitchen')===CFG.st),age=now-o.at,R=rdy(o,CFG.st),late=!o.hold&&!R&&age>lim,rt=o.ready?Math.max(0,...myStations(o).map(g=>o.ready[g]||0)):0;
   const st=o.hold?L.hold+' · '+L.holdS:o.done?L.done:R?L.readyAt+(rt?' '+hhmm(rt):''):late?`${L.lateBy} ${minTxt(age-lim)} ${L.min}`:`${L.ago?L.ago+' ':''}${minTxt(age)} ${L.min}`;
   if(o.hold)return `<div class="bt held"><div class="bh"><span class="t">${L.batch} ${i+1} · ${L.hold}</span><span class="s">${L.holdS}</span></div><div class="bl">${its.map(x=>hRow(x,'it')).join('')}</div>${ON(o)?`<div class="nt2">${esc(ON(o))}</div>`:''}</div>`;
-  return `<div class="bt${late?' late':''}${R?' done':''}"><div class="bh"><span class="t">${L.batch} ${i+1} · ${o.fired?'Fire · ':''}${L.sent} ${hhmm(o.at)}</span><span class="s">${st}</span></div><div class="bl">${its.map(x=>`<div class="it"><span class="q">${x.qty}×</span><span class="n">${esc(itemName(x))}${x.opt?`<span class="o">${esc(L.sugar[x.opt]||x.opt)}</span>`:''}${x.note?`<span class="x x2">${esc(x.note)}</span>`:''}</span></div>`).join('')}</div>${ON(o)?`<div class="nt2">${esc(ON(o))}</div>`:''}${R&&!(PEND[o.id]&&!PEND[o.id].sent)?'':rdBtn(o)}</div>`}).join(''):`<div class="ln" style="font-size:20px;padding:20px 0">${L.noOrd}</div>`;
+  return `<div class="bt${late?' late':''}${R?' done':''}"><div class="bh"><span class="t">${L.batch} ${i+1} · ${o.fired?'Fire · ':''}${L.sent} ${hhmm(o.at)}</span><span class="s">${st}</span></div><div class="bl">${its.map(x=>`<div class="it"${rA(x)}><span class="q">${x.qty}×</span><span class="n">${esc(itemName(x))}${rK(x)}${x.opt?`<span class="o">${esc(L.sugar[x.opt]||x.opt)}</span>`:''}${x.note?`<span class="x x2">${esc(x.note)}</span>`:''}</span></div>`).join('')}</div>${ON(o)?`<div class="nt2">${esc(ON(o))}</div>`:''}${R&&!(PEND[o.id]&&!PEND[o.id].sent)?'':rdBtn(o)}</div>`}).join(''):`<div class="ln" style="font-size:20px;padding:20px 0">${L.noOrd}</div>`;
  const h=JSON.stringify([t.oo.map(o=>[o.id,!!o.hold,(o.items||[]).length,rdy(o,CFG.st),now-o.at>lim,PEND[o.id]?Math.ceil((PEND[o.id].until-now)/1000):0]),minTxt(now)]);if($('dB').dataset.h!==h){$('dB').dataset.h=h;$('dB').innerHTML=html}}
 const hhmm=ts=>{const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes())};
 function openDet(sid){OPEN=sid;$('det').classList.add('on');$('dB').dataset.h='';drawDetail()}

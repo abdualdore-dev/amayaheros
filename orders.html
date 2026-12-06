@@ -562,6 +562,7 @@ body{font-weight:400}
 .brp-b .btn:disabled,.brp-sum .btn:disabled{opacity:.5;cursor:wait}
 .brp-cu{display:flex;gap:.8rem;flex-wrap:wrap}.brp-cu label{display:flex;flex-direction:column;gap:.3rem;font-size:.85rem;font-weight:600}.brp-cu .inp{min-width:170px}
 @media (max-width:640px){.brp-kpi{grid-template-columns:repeat(2,1fr);row-gap:1rem}.brp-kpi div:nth-child(3){border-inline-start:0}.brp-b{width:100%}.brp-b .btn{flex:1}}
+.brp-sw{display:inline-flex;align-items:center;gap:.5rem;font-weight:700;cursor:pointer}.brp-sw input{width:22px;height:22px;accent-color:currentColor}
 .brsh{position:fixed;inset:0;z-index:90;background:rgba(10,14,17,.55);display:flex;align-items:flex-end;justify-content:center;padding:1rem}
 .brsh-in{width:min(420px,100%);border-radius:16px;padding:1.2rem}.brsh-in b{display:block;font-size:1.1rem}.brsh-in small{display:block;opacity:.7;word-break:break-all;margin-top:.2rem}
 
@@ -1885,7 +1886,7 @@ function dayRows(d0){const dn=new Date(d0).getDay(),isT=d0===day0(),n=minOf(Date
   return {r,sh,a,st,late,early,bad,pen:a?(a.pen||0):0,due:a?hm(dutyOf(a).end):''}})}
 function brOf(id,d0){const a=S.blog.filter(x=>x.rid===id&&x.at>=d0&&x.at<d0+864e5);return{c:a.length,u:a.reduce((s,x)=>s+x.used,0),l:a.reduce((s,x)=>s+x.late,0)}}
 function vNotes(){const list=notesFor().slice().reverse(),K={info:'bl',ok:'gr',warn:'or',bad:'rd'};
- return pushDiag()+(isStaff()?vNotify():'')+`<div class="flex items-center justify-between mb-2"><div class="font-bold">${T('الرسائل','Messages',"Mesajlar")} (${unread()} ${T('غير مقروءة','unread',"okunmamış")})</div><button class="btn bg-white !py-1" onclick="markAll()">${T('تعليم الكل كمقروء','Mark all read',"Tümünü okundu işaretle")}</button></div><div class="grid gap-2">${list.map(n=>{const r=!!(n.read||{})[me2Key()];return `<div class="nb p-3 ${K[n.kind]||''} ${r?'opacity-70':''}" onclick="markOne('${n.id}');render()"><div class="flex justify-between gap-2"><div class="font-bold">${!r?'<span class="pill bad">'+T('جديد','New',"Yeni")+'</span> ':''}${esc(loc(n.title))}</div><span class="text-xs text-gray-500">${fmt(n.at)}</span></div>${loc(n.body)?`<div class="text-sm mt-1">${esc(loc(n.body))}</div>`:''}<div class="text-xs text-gray-500 mt-1">${T('إلى','To',"Bitiş")}: ${esc(toNameOf(n.to))}</div></div>`}).join('')||`<div class="nb p-6 text-center text-gray-500">${T('لا توجد رسائل','No messages',"Mesaj yok")}</div>`}</div>`}
+ return pushDiag()+(isStaff()?vNotify():'')+`<div class="flex items-center justify-between mb-2"><div class="font-bold">${T('الرسائل','Messages',"Mesajlar")} (${unread()} ${T('غير مقروءة','unread',"okunmamış")})</div><button class="btn bg-white !py-1" onclick="markAll()">${T('تعليم الكل كمقروء','Mark all read',"Tümünü okundu işaretle")}</button></div><div class="grid gap-2">${list.map(n=>{const r=!!(n.read||{})[me2Key()];return `<div class="nb p-3 ${K[n.kind]||''} ${r?'opacity-70':''}" onclick="markOne('${n.id}');render()"><div class="flex justify-between gap-2"><div class="font-bold">${!r?'<span class="pill bad">'+T('جديد','New',"Yeni")+'</span> ':''}${esc(loc(n.title))}</div><span class="text-xs text-gray-500">${fmt(n.at)}</span></div>${loc(n.body)?`<div class="text-sm mt-1">${esc(loc(n.body))}</div>`:''}<div class="text-xs text-gray-500 mt-1">${T('إلى','To',"Bitiş")}: ${esc(toNameOf(n.to))}</div>${n.brs&&isStaff()?`<button class="btn mt-2" onclick="event.stopPropagation();brGo('summary','pdf',{a:${+n.brs.a},b:${+n.brs.b}})">${T('تنزيل الملخص الكامل PDF','Download the full summary PDF',"Tam özeti PDF indir")}</button>`:''}</div>`}).join('')||`<div class="nb p-6 text-center text-gray-500">${T('لا توجد رسائل','No messages',"Mesaj yok")}</div>`}</div>`}
 function vDaily(){const rows=dayRows(DD),cnt=f=>rows.filter(f).length,K=(l,v,c)=>`<div class="nb ${c||''} p-3"><div class="text-xs font-bold text-gray-500">${l}</div><div class="text-2xl font-bold">${v}</div></div>`;
  return `<div class="flex flex-wrap items-end gap-3 mb-4"><div class="w-44 max-w-full"><label class="text-xs font-bold">${T('اليوم','Date',"Tarih")}</label><input type="date" class="inp" value="${new Date(DD).toLocaleDateString('en-CA')}" onchange="DD=new Date(this.value+'T00:00:00').getTime()||day0();render()"></div><button class="btn" onclick="exportDaily()">${T('تصدير Excel','Export Excel',"Excel’e aktar")}</button><button class="btn bg-white" onclick="shareSummary()">${T('مشاركة الملخص','Share summary',"Özeti paylaş")}</button></div>
  <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-4">${K(T('حاضر','Present',"Geldi"),cnt(x=>x.a&&!x.late))}${K(T('متأخر','Late',"Geç"),cnt(x=>x.late>0),cnt(x=>x.late>0)?'rd':'')}${K(T('غائب','Absent',"Gelmedi"),cnt(x=>x.st===T('غائب','Absent',"Gelmedi")),cnt(x=>x.st===T('غائب','Absent',"Gelmedi"))?'rd':'')}${K(T('انصراف مبكر','Left early',"Erken çıkış"),cnt(x=>x.early>0))}${K(T('موقوف','Suspended',"Askıda"),cnt(x=>x.r.off))}</div>
@@ -5023,6 +5024,11 @@ function brRange(){const now=Date.now(),d=new Date(now),y=d.getFullYear(),m=d.ge
  else if(BRP.p==='custom'){const pa=/^(\d{4})-(\d{2})-(\d{2})$/.exec(BRP.a||''),pb=/^(\d{4})-(\d{2})-(\d{2})$/.exec(BRP.b||'');if(pa)a=D(+pa[1],pa[2]-1,+pa[3]);if(pb)b=D(+pb[1],pb[2]-1,+pb[3]+1)-1;if(a>b){const x=a;a=brD0(b);b=x+864e5-1}}
  b=Math.min(b,now);const one=brYmd(a)===brYmd(b);return {a,b,label:one?brFd(a):brFd(a)+' - '+brFd(b),file:brYmd(a)+(one?'':'_'+brYmd(b))}}
 const brD0=t=>{const d=new Date(t);d.setHours(0,0,0,0);return +d};
+/* a period between two exact moments, e.g. the 24 hours covered by the automatic summary */
+function brWin(a,b){
+ const tm=t=>new Date(t).toLocaleTimeString(dLoc(),{hour:'numeric',minute:'2-digit'});
+ return {a,b,note:'',label:brFd(a)+' '+tm(a)+' - '+brFd(b)+' '+tm(b),file:brYmd(a)+'_'+brYmd(b)};
+}
 const brIn=(t,R)=>t>=R.a&&t<=R.b;
 const brPpl=()=>S.runners.filter(r=>(r.dept||'runner')==='bar');
 const brNm=id=>{const r=S.runners.find(x=>x.id===id);return r?r.name:''};
@@ -5139,7 +5145,7 @@ function brOos(){const rows=invBarMenu().map(i=>[i,invOut(i.id)]).filter(x=>x[1]
 function brSummary(R){const sa=brSales(R),bk=brBreaks(R),br=brBroken(R),ws=brWaste(R),po=brBuy(),oo=brOos();
  const cut=(t,idx,title,lim)=>({t:title||t.t,cols:idx.map(i=>t.cols[i]),rows:(lim?t.rows.slice(0,lim):t.rows).map(r=>idx.map(i=>r[i])),empty:t.empty});
  const inN=(S.invl||[]).filter(e=>e.t==='in'&&brIn(e.at,R)).length,bkT=bk.tables[0].tot;
- return {title:T('ملخص البار','Bar summary',"Bar özeti"),sub:R.label,note:BRP.note.trim(),
+ return {title:T('ملخص البار','Bar summary',"Bar özeti"),sub:R.label,note:String(R.note!==undefined?R.note:BRP.note).trim(),
   kpis:[[T('مشروبات','Drinks',"İçecek"),sa.kpis[0][1]],[T('الإيراد التقديري','Estimated revenue',"Tahmini gelir"),sa.kpis[1][1]],[T('دقائق تأخير الاستراحات','Break late minutes',"Mola gecikme dk"),bkT[5]],[T('قطع مكسورة','Pieces broken',"Kırılan adet"),br.kpis[0][1]],[T('كلفة الهدر','Waste cost',"Fire maliyeti"),ws.kpis[1][1]],[T('مواد تحتاج شراء','Materials to buy',"Alınacak malzeme"),po.tables[0].rows.length],[T('أصناف متوقفة','Items off',"Kapalı ürün"),oo.tables[0].rows.length],[T('استلامات بضاعة','Deliveries',"Teslimat"),inN]],
   tables:[cut(sa.tables[0],[0,4,6],T('أكثر المشروبات طلباً','Best sellers',"En çok satanlar"),10),cut(bk.tables[0],[0,1,3,4,5]),cut(br.tables[2],[0,1,2,3,4],T('المكسورات','Breakage',"Kırılma")),cut(ws.tables[ws.tables.length-1],[0,1,2,3,4,8],T('الهدر','Waste',"Fire")),cut(po.tables[0],[0,2,3,4,8,9],T('مواد تحتاج شراء','Materials to buy',"Alınacak malzemeler")),cut(oo.tables[0],[0,2,3],T('الأصناف المتوقفة','Items off',"Kapalı ürünler"))]}}
 const BRB={summary:brSummary,breaks:brBreaks,breakage:brBroken,waste:brWaste,stock:brStock,purchase:()=>brBuy(),sales:brSales,variance:brVar,off:()=>brOos()};
@@ -5220,10 +5226,86 @@ function brSheet(f,blob){const old=document.getElementById('brsh');if(old)old.re
  d.innerHTML=`<div class="brsh-in nb"><b>${T('الملف جاهز','The file is ready',"Dosya hazır")}</b><small>${esc(f.name)}</small><button class="btn op-main w-full mt-3" data-a="s">${T('مشاركة','Share',"Paylaş")}</button><button class="btn w-full mt-2" data-a="d">${T('تنزيل','Download',"İndir")}</button><button class="btn w-full mt-2" data-a="x">${T('إغلاق','Close',"Kapat")}</button></div>`;
  d.addEventListener('click',async e=>{const a=(e.target.closest('[data-a]')||{}).dataset;if(e.target===d||(a&&a.a==='x'))return d.remove();if(!a||!a.a)return;if(a.a==='s'){try{await navigator.share({files:[f],title:f.name});d.remove()}catch(x){if(x&&x.name!=='AbortError'){await saveFile(f.name,blob);d.remove()}}}else{await saveFile(f.name,blob);d.remove()}});
  document.body.appendChild(d);const b=d.querySelector('[data-a="s"]');if(b)b.focus()}
-async function brGo(k,f){if(BRBUSY||!BRB[k])return;BRBUSY=1;document.querySelectorAll('.brp-b .btn,.brp-sum .btn').forEach(b=>b.disabled=true);toast(T('جارٍ تجهيز الملف...','Preparing the file...',"Dosya hazırlanıyor..."));
- try{const R0=brRange(),R=BRB[k](R0),stamp=['purchase','off'].includes(k)?brYmd(Date.now()):R0.file,name='kadr-bar-'+k+'-'+stamp+(f==='pdf'?'.pdf':'.xlsx');if(f==='pdf')await brPdf(R,name);else await brXlsx(R,name);logAct(T('تقرير البار: ','Bar report: ',"Bar raporu: ")+R.title)}
+async function brGo(k,f,win){if(BRBUSY||!BRB[k])return;BRBUSY=1;document.querySelectorAll('.brp-b .btn,.brp-sum .btn').forEach(b=>b.disabled=true);toast(T('جارٍ تجهيز الملف...','Preparing the file...',"Dosya hazırlanıyor..."));
+ try{const R0=win?brWin(win.a,win.b):brRange(),R=BRB[k](R0),stamp=['purchase','off'].includes(k)?brYmd(Date.now()):R0.file,name='kadr-bar-'+k+'-'+stamp+(f==='pdf'?'.pdf':'.xlsx');if(f==='pdf')await brPdf(R,name);else await brXlsx(R,name);logAct(T('تقرير البار: ','Bar report: ',"Bar raporu: ")+R.title)}
  catch(e){toast(T('تعذّر إنشاء التقرير: ','Could not create the report: ',"Rapor oluşturulamadı: ")+(e&&e.message||e))}
  finally{BRBUSY=0;document.querySelectorAll('.brp-b .btn,.brp-sum .btn').forEach(b=>b.disabled=false)}}
+
+/* ---------- automatic bar summary: every day at a set time, the managers get the bar's numbers ---------- */
+const BRA_DEF='01:00';
+const braOn=()=>!(S.cfg&&S.cfg.brAutoOn===false);
+const braAt=()=>{const v=String((S.cfg&&S.cfg.brAutoAt)||BRA_DEF);return /^\d{2}:\d{2}$/.test(v)?v:BRA_DEF};
+// the latest send time that has already passed: today's, or yesterday's if today's is still ahead
+function braDue(now){
+ now=now||Date.now();const [h,m]=braAt().split(':').map(Number),d=new Date(now);
+ let t=+new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m);
+ if(t>now)t=+new Date(d.getFullYear(),d.getMonth(),d.getDate()-1,h,m);
+ return t;
+}
+// the 24 hours that end at a send time
+const braWin=b=>{const d=new Date(b);return {a:+new Date(d.getFullYear(),d.getMonth(),d.getDate()-1,d.getHours(),d.getMinutes()),b}};
+// the numbers, taken from the same reports as the Reports page
+function braNums(a,b){
+ const R={a,b},sa=brSales(R),bk=brBreaks(R),br=brBroken(R),ws=brWaste(R);
+ return {drinks:sa.kpis[0][1],rev:Math.round(sa.tables[0].tot[6]||0),waste:Math.round(ws.tables[0].tot[2]||0),broken:br.kpis[0][1],late:bk.tables[0].tot[5]||0,buy:brBuy().tables[0].rows.length,off:brOos().tables[0].rows.length};
+}
+// the message text in Arabic, English and Turkish
+function braText(a,b,N){
+ const nf=v=>Number(v||0).toLocaleString('en-US');
+ return {
+  title:LX(()=>T('ملخص البار','Bar summary',"Bar özeti")+' - '+new Date(b-12*36e5).toLocaleDateString(dLoc(),{weekday:'long',day:'numeric',month:'long'})),
+  body:LX(()=>[[T('المشروبات','Drinks',"İçecek"),nf(N.drinks)],[T('الإيراد التقريبي','Estimated revenue',"Tahmini gelir"),iqd(N.rev)],[T('الهدر','Waste',"Fire"),iqd(N.waste)],[T('المكسورات','Breakage',"Kırılma"),nf(N.broken)],[T('تأخير الاستراحات','Break lateness',"Mola gecikmesi"),nf(N.late)+' '+T('دقيقة','min',"dk")],[T('مواد تحتاج شراء','Materials to buy',"Alınacak malzeme"),nf(N.buy)],[T('أصناف متوقفة','Items off',"Kapalı ürün"),nf(N.off)]].map(x=>x[0]+': '+x[1]).join(T('، ',', ',', ')))
+ };
+}
+// send it: a message to every manager account; the push service puts it on their phones
+function braSend(a,b){
+ const N=braNums(a,b),x=braText(a,b,N),n=notify('staff','info',x.title,x.body);
+ if(n)n.brs={a,b};
+ S.cfg=S.cfg||{};S.cfg.brLast=Date.now();save();return n;
+}
+// runs every minute on every open manager device; only one device sends each summary
+let BRA_BUSY=0;
+async function braTick(){
+ if(BRA_BUSY||!S.session||!isStaff()||!braOn()||!PULLED||Date.now()-LASTPULL>3*6e4)return;
+ const b=braDue(),c=S.cfg=S.cfg||{};
+ if(!c.brSent){c.brSent=b;save();return}          // first run: start from now, never send old days
+ if(+c.brSent>=b)return;                            // this one was already sent
+ BRA_BUSY=1;
+ try{
+  await new Promise(r=>setTimeout(r,Math.random()*15000)); // devices wait a random moment so they do not all send together
+  if(!isLocalEd()&&FB_TOKEN){
+   const r=await dbf(`${DB}/amaya/cfg/brSent.json${AQ()}`),v=+(await r.json())||0;
+   if(v>=b){c.brSent=v;return}                      // another device already sent it
+   const w=await dbf(`${DB}/amaya/cfg/brSent.json${AQ()}`,{method:'PUT',body:JSON.stringify(b)});
+   if(!w.ok)return;
+  }
+  c.brSent=b;const W=braWin(b);braSend(W.a,W.b);
+ }catch(e){}finally{BRA_BUSY=0}
+}
+setInterval(braTick,6e4);setTimeout(braTick,2e4);
+// settings on the Reports page
+function braSet(k,v){
+ if(!invCan())return;S.cfg=S.cfg||{};
+ if(k==='on'){if(v)delete S.cfg.brAutoOn;else S.cfg.brAutoOn=false}
+ if(k==='at'&&/^\d{2}:\d{2}$/.test(v))S.cfg.brAutoAt=v;
+ S.cfg.brSent=braDue();                             // a new time starts from the next one, nothing is sent at once
+ save();render();toast(T('تم الحفظ','Saved',"Kaydedildi"));
+}
+let BRA_NOW=0;
+function braNow(){
+ if(!invCan()||Date.now()-BRA_NOW<1e4)return;BRA_NOW=Date.now();
+ const b=Date.now();braSend(b-864e5,b);render();toast(T('أُرسل الملخص للمدراء','Summary sent to the managers',"Özet müdürlere gönderildi"));
+}
+function braCard(){
+ const c=S.cfg||{},on=braOn(),next=braDue()+864e5,ln=+c.brLast||0,when=t=>new Date(t).toLocaleString(dLoc(),{weekday:'long',hour:'numeric',minute:'2-digit'});
+ return `<div class="nb p-4 mt-4 brp-sum"><div class="flex items-start justify-between gap-3 flex-wrap"><div style="flex:1 1 240px"><h3 class="font-bold text-lg">${T('الإرسال التلقائي للمدير','Automatic summary for the manager',"Müdüre otomatik özet")}</h3><p class="text-sm mt-1" style="opacity:.75">${T('كل يوم في هذا الوقت يصل إشعار لحسابات المدراء بأرقام البار لآخر 24 ساعة، وفيه زر لتنزيل الملخص الكامل.','Every day at this time the manager accounts get a notification with the bar numbers for the last 24 hours, with a button to download the full summary.',"Her gün bu saatte müdür hesaplarına son 24 saatin bar rakamlarıyla bir bildirim gelir; tam özeti indirme düğmesi de vardır.")}</p></div>
+ <label class="brp-sw"><input type="checkbox" ${on?'checked':''} onchange="braSet('on',this.checked)"><span>${on?T('يعمل','On',"Açık"):T('متوقف','Off',"Kapalı")}</span></label></div>
+ <div class="brp-cu mt-3"><label>${T('وقت الإرسال','Send time',"Gönderme saati")}<input type="time" class="inp" value="${braAt()}" ${on?'':'disabled'} onchange="braSet('at',this.value)"></label></div>
+ ${on?`<p class="text-sm mt-3">${T('الملخص القادم: ','Next summary: ',"Sonraki özet: ")}<b>${esc(when(next))}</b>${ln?` <span style="opacity:.7">(${T('آخر ملخص أُرسل: ','last sent: ',"son gönderim: ")}${esc(when(ln))})</span>`:''}</p>`:''}
+ ${c.pushOn?'':`<p class="text-sm mt-2 font-bold">${T('إشعارات الهاتف متوقفة من الإعدادات، لذا يصل الملخص داخل التطبيق في قسم الرسائل فقط.','Phone notifications are off in settings, so the summary only arrives inside the app, in Messages.',"Telefon bildirimleri ayarlardan kapalı, özet yalnızca uygulamadaki Mesajlar bölümüne gelir.")}</p>`}
+ <p class="text-xs mt-2" style="opacity:.7">${T('يُرسل من أي جهاز لمدير أو مشرف بار يكون التطبيق مفتوحاً فيه في ذلك الوقت، وإن لم يكن هناك جهاز مفتوح يُرسل عند أول فتح للتطبيق.','It is sent from any manager or bar supervisor device that has the app open at that time; if none is open, it is sent the next time the app opens.',"O saatte uygulaması açık olan herhangi bir müdür veya bar süpervizörü cihazından gönderilir; açık cihaz yoksa uygulama ilk açıldığında gönderilir.")}</p>
+ <button class="btn mt-3" onclick="braNow()">${T('أرسل ملخص آخر 24 ساعة الآن','Send the last 24 hours now',"Son 24 saati şimdi gönder")}</button></div>`;
+}
 
 /* ---- page ---- */
 function vBarRep(){if(!invCan())return '';const R=brRange(),ids=new Set(brPpl().map(r=>r.id)),c=invCalc();
@@ -5243,6 +5325,7 @@ function vBarRep(){if(!invCan())return '';const R=brRange(),ids=new Set(brPpl().
  <div class="nb p-4 brp-sum"><h3 class="font-bold text-lg">${T('ملخص البار للمدير','Bar summary for the manager',"Müdür için bar özeti")}</h3><p class="text-sm mt-1" style="opacity:.75">${T('صفحة واحدة فيها المبيعات والاستراحات والمكسورات والهدر والنواقص والأصناف المتوقفة لهذه الفترة.','One page with sales, breaks, breakage, waste, shortages and items off for this period.',"Bu dönemin satış, mola, kırılma, fire, eksik ve kapalı ürünlerini tek sayfada verir.")}</p>
  <label class="block text-sm font-bold mt-3" for="brpNote">${T('ملاحظات للمدير (اختياري)','Notes for the manager (optional)',"Müdüre notlar (isteğe bağlı)")}</label><textarea id="brpNote" class="inp mt-1" rows="3" placeholder="${T('مثلاً: الخلاط الثاني عطلان، نحتاج حليب قبل المساء','For example: the second blender is broken, we need milk before the evening',"Örnek: ikinci blender bozuk, akşamdan önce süt lazım")}" oninput="brNote(this.value)">${esc(BRP.note)}</textarea>
  <div class="grid grid-cols-2 gap-2 mt-3"><button class="btn op-main" onclick="brGo('summary','pdf')">${T('PDF للإرسال','PDF to send',"Gönderilecek PDF")}</button><button class="btn" style="height:56px" onclick="brGo('summary','xlsx')">Excel</button></div></div>
+ ${braCard()}
  <h3 class="brp-h">${T('تقارير البار','Bar reports',"Bar raporları")}</h3><div class="nb op-list">
  ${row('breaks',T('الاستراحات','Breaks',"Molalar"),T('استراحات كل باريستا والتأخير مع السجل الكامل','Each barista’s breaks and late returns, with the full log',"Her baristanın molaları ve gecikmeleri, tam kayıtla"),[T('الاستراحات','Breaks',"Mola"),nf(nBr.length)])}
  ${row('breakage',T('المكسورات','Breakage',"Kırılma"),T('القطع المكسورة حسب الصنف والباريستا مع الصور','Broken pieces by item and barista, with photos',"Ürüne ve baristaya göre kırılanlar, fotoğraflarla"),[T('القطع','Pieces',"Adet"),nf(bk)])}

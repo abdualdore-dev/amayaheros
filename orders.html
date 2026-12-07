@@ -480,6 +480,7 @@ body{font-weight:400}
 .pt-row{display:flex;width:100%;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.2rem;font-size:1rem;font-weight:500;text-align:start;background:transparent;border:0;cursor:pointer}
 .pt-row+.pt-row{border-top:1px solid #eef0ef}
 .pt-row:hover{background:#fafbfa}
+body.th-dark.ns-on .pt-row:hover,body.th-dark.ns-on table tbody tr:hover,body.th-dark.ns-on .zr-tab tbody tr:hover{background:#20262C}body.th-dark.ns-on .pt-row+.pt-row{border-top-color:#2A3137}
 .pt-row i{font-style:normal;font-size:1.3rem;color:#aeb1b3!important;line-height:1}
 .pt-head{display:flex;align-items:center;gap:.8rem;margin-bottom:1rem}.pt-head h1{font-size:1.35rem;font-weight:700}
 .capch{max-width:640px;margin:1.5rem auto 0}
@@ -2105,7 +2106,7 @@ function RSL(){const d=(me()||{}).dept||'runner';
  const keys=ord[d]||ord.runner,o={};keys.forEach(k=>{if(C[k])o[k]=C[k]});return o;}
 function openRS(k){RS=k;if(k)try{CMODE='acct'}catch(e){}NAVA=1;render();}
 let CMODE='';
-const capFocus=()=>!!(S.session&&S.session.role==='runner'&&((me()||{}).dept)==='captain'&&CMODE!=='acct');
+const capFocus=()=>!!(APPM==='orders'&&S.session&&S.session.role==='runner'&&((me()||{}).dept)==='captain'&&CMODE!=='acct');
 function capMode(m){if(APPM==='orders'&&m==='acct'){CMODE='orders';RS=null;NAVA=1;render();return}if(APPM==='staff'&&(m==='orders'||m==='cash'))m='acct';CMODE=m;RS=null;if(m!=='orders')ORD.v='';NAVA=1;render();try{scrollTo({top:0})}catch(e){}}
 function capChooser(r){return `<div class="capch"><div class="text-2xl font-bold mb-6">${esc(r.name)}</div>
  <div class="grid gap-4 sm:grid-cols-2"><button class="nb capbig" onclick="capMode('orders')"><div class="capbig-t">${T('الطلبات','Orders',"Siparişler")}</div></button>

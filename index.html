@@ -397,6 +397,8 @@ body.auth .lg .lg-err{background:#fdecef;border-color:#f3b6c2;color:#9b1c36!impo
 #tkOv .tkbar{position:sticky;top:0;z-index:2;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;background:#fff;border-radius:14px;padding:10px;margin-bottom:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:100%}
 .tk{width:72mm;max-width:100%;background:#fff;color:#000;padding:4mm 3mm 6mm;margin:0 auto 14px;font-family:'Segoe UI',Tahoma,Arial,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:pgUp .35s cubic-bezier(.2,.8,.2,1) both}
 .tk *{color:#000!important}
+/* slips are paper: black text even when the app is in the dark theme (its rule is stronger than .tk *) */
+body.th-dark.ns-on .tk,body.th-dark.ns-on .tk *,#tkOv .tk,#tkOv .tk *,#printArea .tk,#printArea .tk *{color:#000!important}
 .tk-brand{text-align:center;font-size:15px;font-weight:700;letter-spacing:2px}
 .tk-st{text-align:center;font-size:26px;font-weight:900;border:2px solid #000;margin:2mm 0;padding:1mm 0}
 .tk-tb{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px dashed #000;padding-bottom:1.5mm}

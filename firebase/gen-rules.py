@@ -21,6 +21,7 @@ SELFDEPT="(%s&&(%s||%s))"%(OK,ROLEIS(RK,"$dept"),ROLEIS(RU,"$dept"))
 RDEPT="%s.child($rid).child('dept').val()"%RUN
 HRM="(%s||%s)"%(OWNER,MGRIN(RDEPT))
 PAYMGR="(%s&&%s!=='bar')"%(MGRIN(RDEPT),RDEPT)
+SELFOUT="data.exists()&&!(data.child('out').val()>0)&&%s&&newData.child('rid').val()===data.child('rid').val()&&newData.child('at').val()===data.child('at').val()&&newData.child('late').val()===data.child('late').val()&&newData.child('rawLate').val()===data.child('rawLate').val()&&newData.child('pen').val()===data.child('pen').val()&&newData.child('sh').val()===data.child('sh').val()&&newData.child('selfOut').val()===1&&newData.child('out').val()>now-600000&&newData.child('out').val()<now+120000"%SELF("data.child('rid').val()")
 STAFF_COLS="chat|notes|checks|tokens|quiz|mresp|dcomp|dsales|dpraise|hnotes|thand|tsess|orders|tday|tdist"
 CASH_COLS="bills|shc|zrep"
 SAFE="/^[A-Za-z0-9_:-]{1,90}$/"
@@ -62,8 +63,9 @@ rules={"rules":{
   "breaks":{"$rid":{".write":"%s||%s"%(MGR,SELF("$rid"))}},
   # one record at a time; staff may only add to the activity and stock logs, never remove from them
   "log":{"$id":{".write":"%s||(%s&&!data.exists())"%(MGR,ANY),".validate":REC_OK}},
-  # attendance: managers write; a person may only add his own check-in, once, stamped now (checked inside the restaurant by the app)
-  "att":{"$id":{".write":"%s||(!data.exists()&&%s&&newData.child('self').val()===1&&newData.child('out').val()===0&&newData.child('at').val()>now-600000&&newData.child('at').val()<now+120000)"%(MGR,SELF("newData.child('rid').val()")),".validate":REC_OK}},
+  # attendance: managers write; a person may add his own check-in once, stamped now, and later close his own open
+  # record with a check-out stamped now, without touching the check-in, lateness or penalty (the app checks he is inside the restaurant)
+  "att":{"$id":{".write":"%s||(!data.exists()&&%s&&newData.child('self').val()===1&&newData.child('out').val()===0&&newData.child('at').val()>now-600000&&newData.child('at').val()<now+120000)||(%s)"%(MGR,SELF("newData.child('rid').val()"),SELFOUT),".validate":REC_OK}},
   "invl":{"$id":{".write":"%s||(%s&&!data.exists())"%(MGR,ANY),".validate":REC_OK}},
   "$col":{"$id":{".write":"%s||(%s&&$col.matches(/^(%s)$/))||(%s&&$col.matches(/^(%s)$/))"%(MGR,ANY,STAFF_COLS,STAFFD('cashier'),CASH_COLS),
     ".validate":"!$col.matches(/^(%s|%s)$/)||(%s)"%(STAFF_COLS,CASH_COLS,REC_OK)}}}

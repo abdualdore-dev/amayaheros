@@ -6,10 +6,12 @@ OK="(auth!=null&&%s.endsWith('@amaya.local'))"%EMAIL
 EK="%s.replace('@amaya.local','')"%EMAIL
 RK="root.child('amaya_roles').child(%s)"%EK
 RU="root.child('amaya_roles').child('u_'+auth.uid)"
+# the general manager's sign-in, trusted even before the roles index exists
+OWNER_EMAIL="hasanali@amaya.local"
 def role(x): return "(%s.child('r').val()==='%s'||%s.child('r').val()==='%s')"%(RK,x,RU,x)
-OWNER="(%s&&(%s==='ogur@amaya.local'||%s))"%(OK,EMAIL,role('owner'))
+OWNER="(%s&&(%s==='%s'||%s))"%(OK,EMAIL,OWNER_EMAIL,role('owner'))
 MGR="(%s&&%s)"%(OK,role('mgr'))
-ANY="(%s&&(%s.exists()||%s.exists()||%s==='ogur@amaya.local'))"%(OK,RK,RU,EMAIL)
+ANY="(%s&&(%s.exists()||%s.exists()||%s==='%s'))"%(OK,RK,RU,EMAIL,OWNER_EMAIL)
 def SELF(x): return "(%s&&(%s.child('id').val()===%s||%s.child('id').val()===%s))"%(OK,RK,x,RU,x)
 def MGRIN(dept): return "(%s&&%s.child('d').val().contains(','+%s+','))"%(MGR,RK,dept)
 def STAFFD(d): return "(%s&&(%s.child('d').val()===',%s,'||%s.child('d').val()===',%s,'))"%(OK,RK,d,RU,d)

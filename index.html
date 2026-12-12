@@ -1404,10 +1404,14 @@ function setLng(l){S.lang=l;setLang();save();render()}
 function toggleLang(){setLng(S.lang==='ar'?'en':S.lang==='en'?'tr':'ar')}
 
 /* ---------- Auth ---------- */
+/* the general manager named in the security rules can sign in even when the staff list has no record for them yet (first run, or after every account was deleted) */
+function ownerU(){const m=String(typeof RULES_JSON==='string'?RULES_JSON:'').match(/auth\.token\.email==='([a-z0-9_]{3,24})@amaya\.local'/);return m?m[1]:''}
+function ownerBoot(u,t0){u=String(u||'').trim().toLowerCase();if(!u||u!==ownerU()||!PULLED||LASTPULL<t0)return false;if((S.mgrs||[]).some(m=>String(m.user||'').toLowerCase()===u))return false;
+ S.mgrs.push({id:'m'+Date.now(),name:T('المدير العام','General manager',"Genel müdür"),user:u,admin:true,at:Date.now()});return true}
 async function doLogin(){
  const u=document.getElementById('lu').value.trim(),p=document.getElementById('lp').value;loginErr=false;
  if(!fbReady()){toast(T('تعذّر الوصول لخدمة الدخول. تأكد من الإنترنت وحاول مرة ثانية','Cannot reach the sign-in service. Check the internet and try again',"Giriş hizmetine ulaşılamıyor. İnterneti kontrol edip tekrar deneyin"));loginErr=true;return render()}
- if(await fbSignIn(u,p)){rejClear();try{await pullNow()}catch(e){}if(sessionFromUser(u)){PWWEAK=pwWeak(p)?1:0;DPICK=APPM==='staff';save();render();if(APPM==='orders'&&isOwner())pinActivate();if(window.Notification&&Notification.permission==='granted')enablePush()}else{try{firebase.auth().signOut()}catch(e){}FB_TOKEN='';loginErr=true;render()}return}
+ if(await fbSignIn(u,p)){rejClear();const t0=Date.now();try{await pullNow()}catch(e){}let ok=sessionFromUser(u);if(!ok&&ownerBoot(u,t0))ok=sessionFromUser(u);if(ok){PWWEAK=pwWeak(p)?1:0;DPICK=APPM==='staff';save();render();if(APPM==='orders'&&isOwner())pinActivate();if(window.Notification&&Notification.permission==='granted')enablePush()}else{try{firebase.auth().signOut()}catch(e){}FB_TOKEN='';loginErr=true;render()}return}
  loginErr=true;render();
 }
 /* a weak password (short, only digits or a common one) must be changed right after signing in */

@@ -62,6 +62,8 @@ rules={"rules":{
   "breaks":{"$rid":{".write":"%s||%s"%(MGR,SELF("$rid"))}},
   # one record at a time; staff may only add to the activity and stock logs, never remove from them
   "log":{"$id":{".write":"%s||(%s&&!data.exists())"%(MGR,ANY),".validate":REC_OK}},
+  # attendance: managers write; a person may only add his own check-in, once, stamped now (checked inside the restaurant by the app)
+  "att":{"$id":{".write":"%s||(!data.exists()&&%s&&newData.child('self').val()===1&&newData.child('out').val()===0&&newData.child('at').val()>now-600000&&newData.child('at').val()<now+120000)"%(MGR,SELF("newData.child('rid').val()")),".validate":REC_OK}},
   "invl":{"$id":{".write":"%s||(%s&&!data.exists())"%(MGR,ANY),".validate":REC_OK}},
   "$col":{"$id":{".write":"%s||(%s&&$col.matches(/^(%s)$/))||(%s&&$col.matches(/^(%s)$/))"%(MGR,ANY,STAFF_COLS,STAFFD('cashier'),CASH_COLS),
     ".validate":"!$col.matches(/^(%s|%s)$/)||(%s)"%(STAFF_COLS,CASH_COLS,REC_OK)}}}

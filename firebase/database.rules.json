@@ -100,6 +100,12 @@
           ".validate": "$id.matches(/^[A-Za-z0-9_:-]{1,90}$/)&&(!newData.hasChild('id')||(newData.child('id').isString()&&newData.child('id').val().matches(/^[A-Za-z0-9_:-]{1,90}$/)))&&(!newData.hasChild('sess')||(newData.child('sess').isString()&&newData.child('sess').val().matches(/^[A-Za-z0-9_:-]{1,90}$/)))&&(!newData.hasChild('rid')||(newData.child('rid').isString()&&newData.child('rid').val().matches(/^[A-Za-z0-9_:-]{1,90}$/)))"
         }
       },
+      "att": {
+        "$id": {
+          ".write": "((auth!=null&&auth.token.email.endsWith('@amaya.local'))&&(root.child('amaya_roles').child(auth.token.email.replace('@amaya.local','')).child('r').val()==='mgr'||root.child('amaya_roles').child('u_'+auth.uid).child('r').val()==='mgr'))||(!data.exists()&&((auth!=null&&auth.token.email.endsWith('@amaya.local'))&&(root.child('amaya_roles').child(auth.token.email.replace('@amaya.local','')).child('id').val()===newData.child('rid').val()||root.child('amaya_roles').child('u_'+auth.uid).child('id').val()===newData.child('rid').val()))&&newData.child('self').val()===1&&newData.child('out').val()===0&&newData.child('at').val()>now-600000&&newData.child('at').val()<now+120000)",
+          ".validate": "$id.matches(/^[A-Za-z0-9_:-]{1,90}$/)&&(!newData.hasChild('id')||(newData.child('id').isString()&&newData.child('id').val().matches(/^[A-Za-z0-9_:-]{1,90}$/)))&&(!newData.hasChild('sess')||(newData.child('sess').isString()&&newData.child('sess').val().matches(/^[A-Za-z0-9_:-]{1,90}$/)))&&(!newData.hasChild('rid')||(newData.child('rid').isString()&&newData.child('rid').val().matches(/^[A-Za-z0-9_:-]{1,90}$/)))"
+        }
+      },
       "invl": {
         "$id": {
           ".write": "((auth!=null&&auth.token.email.endsWith('@amaya.local'))&&(root.child('amaya_roles').child(auth.token.email.replace('@amaya.local','')).child('r').val()==='mgr'||root.child('amaya_roles').child('u_'+auth.uid).child('r').val()==='mgr'))||(((auth!=null&&auth.token.email.endsWith('@amaya.local'))&&(root.child('amaya_roles').child(auth.token.email.replace('@amaya.local','')).exists()||root.child('amaya_roles').child('u_'+auth.uid).exists()||auth.token.email==='hasanali@amaya.local'))&&!data.exists())",

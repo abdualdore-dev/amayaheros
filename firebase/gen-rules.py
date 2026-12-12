@@ -20,6 +20,7 @@ def ROLEIS(k,dexpr): return "(%s.child('id').val()===$rid&&%s.child('d').val()==
 SELFDEPT="(%s&&(%s||%s))"%(OK,ROLEIS(RK,"$dept"),ROLEIS(RU,"$dept"))
 RDEPT="%s.child($rid).child('dept').val()"%RUN
 HRM="(%s||%s)"%(OWNER,MGRIN(RDEPT))
+PAYMGR="(%s&&%s!=='bar')"%(MGRIN(RDEPT),RDEPT)
 STAFF_COLS="chat|notes|checks|tokens|quiz|mresp|dcomp|dsales|dpraise|hnotes|thand|tsess|orders|tday|tdist"
 CASH_COLS="bills|shc|zrep"
 SAFE="/^[A-Za-z0-9_:-]{1,90}$/"
@@ -35,9 +36,9 @@ rules={"rules":{
    ".write":"%s||(%s&&(!data.exists()||(data.child('r').val()==='staff'&&%s.child('d').val().contains(data.child('d').val())))&&(!newData.exists()||(newData.child('r').val()==='staff'&&%s.child('d').val().contains(newData.child('d').val())&&%s.child('d').val().contains(','+%s.child(newData.child('id').val()).child('dept').val()+','))))"%(OWNER,MGR,RK,RK,RK,RUN),
    ".validate":"newData.hasChildren(['r','id','d'])&&newData.child('r').val().matches(/^(owner|mgr|staff)$/)&&newData.child('id').isString()&&newData.child('d').val().matches(/^,([a-z]+,)+$/)&&(newData.child('r').val()!=='staff'||newData.child('d').val().matches(/^,[a-z]+,$/))&&($k.matches(/^[a-z0-9_]{3,24}$/)||$k.matches(/^u_[A-Za-z0-9]{6,64}$/))"}},
  "amaya_priv":{".read":OWNER,".write":OWNER},
- # pay: the general manager writes; the person reads his own
+ # pay: the general manager for everyone; a section manager for the people of his own sections (not the bar); the person reads his own
  "amaya_pay":{".read":OWNER,".write":OWNER,
-  "$rid":{".read":SELF("$rid"),
+  "$rid":{".read":"%s||%s"%(SELF("$rid"),PAYMGR),".write":PAYMGR,
    "sal":{".validate":"newData.isNumber()&&newData.val()>=0&&newData.val()<1000000000"},
    "sded":{"$id":{".validate":"$id.matches(/^sd[a-z0-9]{6,40}$/)&&newData.hasChildren(['id','rid','ym','amt'])&&newData.child('rid').val()===$rid&&newData.child('amt').isNumber()&&newData.child('ym').val().matches(/^[0-9]{4}-[0-9]{2}$/)"}}}},
  # leave: section managers read and decide; the person asks and may cancel a waiting request

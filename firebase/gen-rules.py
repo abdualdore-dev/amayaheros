@@ -67,6 +67,8 @@ rules={"rules":{
   # record with a check-out stamped now, without touching the check-in, lateness or penalty (the app checks he is inside the restaurant)
   "att":{"$id":{".write":"%s||(!data.exists()&&%s&&newData.child('self').val()===1&&newData.child('out').val()===0&&newData.child('at').val()>now-600000&&newData.child('at').val()<now+120000)||(%s)"%(MGR,SELF("newData.child('rid').val()"),SELFOUT),".validate":REC_OK}},
   "invl":{"$id":{".write":"%s||(%s&&!data.exists())"%(MGR,ANY),".validate":REC_OK}},
+  # night tasks: managers write; a person may open his own list for the night (unanswered) and answer it once, stamped now
+  "ntask":{"$id":{".write":"%s||(!data.exists()&&%s&&!newData.child('sent').exists()&&!newData.child('rev').exists())||(data.exists()&&%s&&!data.child('sent').exists()&&!data.child('rev').exists()&&newData.child('rid').val()===data.child('rid').val()&&newData.child('day').val()===data.child('day').val()&&!newData.child('rev').exists()&&newData.child('sent').val()>now-600000&&newData.child('sent').val()<now+120000)"%(MGR,SELF("newData.child('rid').val()"),SELF("data.child('rid').val()")),".validate":REC_OK}},
   "$col":{"$id":{".write":"%s||(%s&&$col.matches(/^(%s)$/))||(%s&&$col.matches(/^(%s)$/))"%(MGR,ANY,STAFF_COLS,STAFFD('cashier'),CASH_COLS),
     ".validate":"!$col.matches(/^(%s|%s)$/)||(%s)"%(STAFF_COLS,CASH_COLS,REC_OK)}}}
 }}
